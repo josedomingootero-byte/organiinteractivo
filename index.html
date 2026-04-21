@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Principios de Organización - Secretaría de Planeación</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap');
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f1f5f9;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .app-wrapper {
+            width: 100%;
+            max-width: 1000px;
+            padding: 20px;
+        }
+
+        .org-container {
+            background: white;
+            border-radius: 1.5rem;
+            box-shadow: 0 10px 40px -12px rgba(0, 0, 0, 0.15);
+            position: relative;
+            padding: 1.5rem;
+            border: 1px solid #e2e8f0;
+        }
+
+        /* Hotspots estables */
+        .hotspot {
+            cursor: pointer;
+            transition: transform 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            transform-origin: center;
+            transform-box: fill-box;
+        }
+
+        .hotspot:hover {
+            transform: scale(1.25);
+        }
+
+        .hotspot-pulse {
+            animation: pulse-ring 2s infinite ease-in-out;
+            transform-origin: center;
+            transform-box: fill-box;
+        }
+
+        @keyframes pulse-ring {
+            0%, 100% { r: 13; opacity: 1; stroke-width: 0; }
+            50% { r: 17; opacity: 0.4; stroke-width: 4; }
+        }
+
+        /* Modal Overlay */
+        #modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.8);
+            backdrop-filter: blur(4px);
+            display: none; /* Controlado por JS */
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+            padding: 1rem;
+        }
+
+        .modal-card {
+            background: white;
+            border-radius: 1.25rem;
+            width: 100%;
+            max-width: 460px;
+            max-height: 85vh;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            animation: modalPop 0.25s ease-out;
+        }
+
+        @keyframes modalPop {
+            from { transform: scale(0.95); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+
+        .modal-scroll {
+            padding: 1.5rem;
+            overflow-y: auto;
+        }
+
+        .hotspot text {
+            pointer-events: none;
+            user-select: none;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="app-wrapper">
+        <header class="mb-6 text-center">
+            <h1 class="text-3xl font-extrabold text-slate-900">Estructura y Principios</h1>
+            <p class="text-slate-500 font-medium">Secretaría Distrital de Planeación</p>
+        </header>
+
+        <div class="org-container">
+            <!-- Barra de Progreso HUD -->
+            <div class="absolute top-4 right-4 bg-slate-50 border border-slate-200 rounded-full px-4 py-1.5 shadow-sm text-[10px] font-bold text-slate-600 flex items-center gap-3 z-10">
+                <span>AVANCE: <span id="score-text">0/10</span></span>
+                <div class="w-20 h-1.5 bg-slate-200 rounded-full overflow-hidden">
+                    <div id="progress-bar" class="h-full bg-blue-600 transition-all duration-500" style="width: 0%"></div>
+                </div>
+            </div>
+
+            <svg viewBox="0 0 800 560" class="w-full h-auto" xmlns="http://www.w3.org/2000/svg">
+                <!-- Marco base del organigrama -->
+                <rect x="20" y="20" width="760" height="520" rx="12" fill="#f8fafc" stroke="#e2e8f0" stroke-width="2" />
+
+                <!-- Líneas de Conexión -->
+                <g stroke="#cbd5e1" stroke-width="2.5" fill="none">
+                    <path d="M400 85 V130" /> <!-- 1 -->
+                    <path d="M400 200 V230" /> <!-- 3 -->
+                    <path d="M150 230 H650" />
+                    <path d="M150 230 V260" /> <!-- 6 -->
+                    <path d="M316 230 V260" /> 
+                    <path d="M482 230 V260" /> 
+                    <path d="M650 230 V260" /> <!-- 8 -->
+                    <path d="M520 165 H620" /> <!-- 4 -->
+                </g>
+
+                <!-- Nodo: Alcalde -->
+                <rect x="310" y="40" width="180" height="45" rx="6" fill="#1e3a8a" />
+                <text x="400" y="68" text-anchor="middle" fill="white" font-weight="bold" font-size="13">ALCALDE MAYOR</text>
+
+                <!-- Nodo: Secretario -->
+                <rect x="270" y="130" width="260" height="70" rx="6" fill="#2563eb" />
+                <text x="400" y="165" text-anchor="middle" fill="white" font-weight="bold" font-size="14">SECRETARIO DE PLANEACIÓN</text>
+                <text x="400" y="182" text-anchor="middle" fill="white" font-size="10" opacity="0.8">UNIDAD ESTRATÉGICA</text>
+
+                <!-- Nodo: Comité -->
+                <rect x="620" y="145" width="140" height="40" rx="20" fill="#ffffff" stroke="#3b82f6" />
+                <text x="690" y="170" text-anchor="middle" fill="#1e40af" font-size="10" font-weight="700">Comité Intersectorial</text>
+
+                <!-- Nodos: Subsecretarías -->
+                <g font-size="10" font-weight="600" text-anchor="middle">
+                    <rect x="80" y="260" width="140" height="70" rx="6" fill="#ffffff" stroke="#3b82f6" stroke-width="1.5" />
+                    <text x="150" y="295" fill="#1e40af">SUBSECRETARÍA DE</text>
+                    <text x="150" y="310" fill="#1e40af">PLANES Y PROYECTOS</text>
+
+                    <rect x="246" y="260" width="140" height="70" rx="6" fill="#ffffff" stroke="#3b82f6" stroke-width="1.5" />
+                    <text x="316" y="295" fill="#1e40af">SUBSECRETARÍA DE</text>
+                    <text x="316" y="310" fill="#1e40af">INFORMACIÓN</text>
+
+                    <rect x="412" y="260" width="140" height="70" rx="6" fill="#ffffff" stroke="#3b82f6" stroke-width="1.5" />
+                    <text x="482" y="295" fill="#1e40af">SUBSECRETARÍA</text>
+                    <text x="482" y="310" fill="#1e40af">SOCIOECONÓMICA</text>
+
+                    <rect x="580" y="260" width="140" height="70" rx="6" fill="#ffffff" stroke="#3b82f6" stroke-width="1.5" />
+                    <text x="650" y="295" fill="#1e40af">SUBSECRETARÍA</text>
+                    <text x="650" y="310" fill="#1e40af">JURÍDICA</text>
+                </g>
+
+                <!-- Pie: Documentación -->
+                <rect x="80" y="470" width="140" height="35" rx="4" fill="#f1f5f9" stroke="#cbd5e1" />
+                <text x="150" y="492" text-anchor="middle" font-size="10" fill="#475569" font-weight="600">Manual de Funciones</text>
+
+                <rect x="580" y="470" width="140" height="35" rx="4" fill="#f1f5f9" stroke="#cbd5e1" />
+                <text x="650" y="492" text-anchor="middle" font-size="10" fill="#475569" font-weight="600">Decreto Distrital</text>
+
+                <!-- HOTSPOTS INTEGRADOS Y EN SECUENCIA -->
+                
+                <!-- 1. Jerarquía (Línea Mando) -->
+                <g class="hotspot" onclick="openQuestion(1)">
+                    <circle cx="400" cy="107" r="14" fill="#ef4444" class="hotspot-pulse" />
+                    <text x="400" y="112" text-anchor="middle" fill="white" font-size="12" font-weight="bold">1</text>
+                </g>
+
+                <!-- 2. Especialización (Caja Sub 1) -->
+                <g class="hotspot" onclick="openQuestion(2)">
+                    <circle cx="150" cy="275" r="14" fill="#ef4444" class="hotspot-pulse" />
+                    <text x="150" y="280" text-anchor="middle" fill="white" font-size="12" font-weight="bold">2</text>
+                </g>
+
+                <!-- 3. Tramo de Control (Conector Central) -->
+                <g class="hotspot" onclick="openQuestion(3)">
+                    <circle cx="400" cy="230" r="14" fill="#ef4444" class="hotspot-pulse" />
+                    <text x="400" y="235" text-anchor="middle" fill="white" font-size="12" font-weight="bold">3</text>
+                </g>
+
+                <!-- 4. Coordinación (Comité) -->
+                <g class="hotspot" onclick="openQuestion(4)">
+                    <circle cx="690" cy="145" r="14" fill="#ef4444" class="hotspot-pulse" />
+                    <text x="690" y="150" text-anchor="middle" fill="white" font-size="12" font-weight="bold">4</text>
+                </g>
+
+                <!-- 5. Difusión (Manual) -->
+                <g class="hotspot" onclick="openQuestion(5)">
+                    <circle cx="150" cy="470" r="14" fill="#ef4444" class="hotspot-pulse" />
+                    <text x="150" y="475" text-anchor="middle" fill="white" font-size="12" font-weight="bold">5</text>
+                </g>
+
+                <!-- 6. Unidad Mando (Línea Sub 2) -->
+                <g class="hotspot" onclick="openQuestion(6)">
+                    <circle cx="316" cy="230" r="14" fill="#ef4444" class="hotspot-pulse" />
+                    <text x="316" y="235" text-anchor="middle" fill="white" font-size="12" font-weight="bold">6</text>
+                </g>
+
+                <!-- 7. Paridad (Caja Sub 3) -->
+                <g class="hotspot" onclick="openQuestion(7)">
+                    <circle cx="482" cy="330" r="14" fill="#ef4444" class="hotspot-pulse" />
+                    <text x="482" y="335" text-anchor="middle" fill="white" font-size="12" font-weight="bold">7</text>
+                </g>
+
+                <!-- 8. Continuidad (Caja Sub 4 - Integrada en secuencia final) -->
+                <g class="hotspot" onclick="openQuestion(8)">
+                    <circle cx="650" cy="260" r="14" fill="#ef4444" class="hotspot-pulse" />
+                    <text x="650" y="265" text-anchor="middle" fill="white" font-size="12" font-weight="bold">8</text>
+                </g>
+
+                <!-- 9. Del Objetivo (Caja Secretario) -->
+                <g class="hotspot" onclick="openQuestion(9)">
+                    <circle cx="270" cy="165" r="14" fill="#ef4444" class="hotspot-pulse" />
+                    <text x="270" y="170" text-anchor="middle" fill="white" font-size="12" font-weight="bold">9</text>
+                </g>
+
+                <!-- 10. Difusión (Decreto) -->
+                <g class="hotspot" onclick="openQuestion(10)">
+                    <circle cx="650" cy="470" r="14" fill="#ef4444" class="hotspot-pulse" />
+                    <text x="650" y="475" text-anchor="middle" fill="white" font-size="12" font-weight="bold">10</text>
+                </g>
+            </svg>
+        </div>
+    </div>
+
+    <!-- MODAL -->
+    <div id="modal-overlay" onclick="if(event.target === this) closeModal()">
+        <div class="modal-card">
+            <div class="p-5 border-b border-slate-100 flex justify-between items-center bg-slate-50">
+                <h3 id="modal-title" class="text-lg font-bold text-slate-800">Cargando...</h3>
+                <button onclick="closeModal()" class="text-slate-400 hover:text-slate-600 transition-colors p-1">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                </button>
+            </div>
+            <div class="modal-scroll">
+                <p id="modal-text" class="text-slate-600 mb-6 font-medium leading-relaxed"></p>
+                <div id="options-grid" class="grid gap-3"></div>
+                
+                <!-- Feedback Area -->
+                <div id="feedback-area" class="hidden mt-6">
+                    <div id="feedback-box" class="p-4 rounded-xl border">
+                        <p id="feedback-msg" class="font-bold text-sm mb-1"></p>
+                        <p id="feedback-explanation" class="text-xs text-slate-600 leading-relaxed"></p>
+                    </div>
+                    <button onclick="closeModal()" class="mt-6 w-full py-3 bg-slate-900 text-white font-bold rounded-xl shadow-lg hover:bg-slate-800 transition-all active:scale-[0.98]">Continuar Explorando</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const questions = {
+            1: {
+                title: "Enlace Directo",
+                text: "Observe la línea que une al Alcalde con el Secretario. ¿Qué principio explica que exista una vía jerárquica única?",
+                correct: "Jerarquía / Unidad de mando",
+                explanation: "La **Jerarquía** establece los niveles de autoridad, mientras que la **Unidad de Mando** asegura que el Secretario reciba órdenes solo del Alcalde."
+            },
+            2: {
+                title: "Unidad Especializada",
+                text: "La Subsecretaría de Planes y Proyectos tiene una función única y específica. ¿A qué principio responde?",
+                correct: "Especialización",
+                explanation: "La **Especialización** divide el trabajo por áreas técnicas para aumentar la eficiencia y el conocimiento experto."
+            },
+            3: {
+                title: "Nivel de Mando",
+                text: "El secretario supervisa directamente a 4 subsecretarías para mantener la eficiencia. ¿Cómo se llama este principio?",
+                correct: "Tramo de control",
+                explanation: "El **Tramo de Control** es el número de subordinados que un jefe puede supervisar de manera efectiva sin perder el control."
+            },
+            4: {
+                title: "Trabajo en Equipo",
+                text: "El Comité busca que todas las áreas trabajen sincronizadas. ¿Qué principio organizacional es este?",
+                correct: "Coordinación",
+                explanation: "La **Coordinación** es el proceso de integrar los objetivos de cada área para que funcionen como un todo armonioso."
+            },
+            5: {
+                title: "Transparencia de Funciones",
+                text: "El manual de funciones está publicado en la web para que todos lo conozcan. ¿Qué principio aplica?",
+                correct: "Difusión",
+                explanation: "La **Difusión** obliga a publicar y poner a disposición de los empleados las funciones y responsabilidades de cada puesto."
+            },
+            6: {
+                title: "Vía de Reporte",
+                text: "Cada subsecretario reporta resultados únicamente ante el Secretario de Planeación.",
+                correct: "Unidad de mando",
+                explanation: "La **Unidad de Mando** evita la duplicidad de órdenes, asegurando que el subordinado tenga un solo jefe directo."
+            },
+            7: {
+                title: "Poder y Rendición de Cuentas",
+                text: "El subsecretario tiene autoridad sobre su equipo pero responde por sus resultados finales.",
+                correct: "Paridad autoridad-responsabilidad",
+                explanation: "Este principio dicta que a cada grado de autoridad debe corresponder el mismo grado de responsabilidad por los actos realizados."
+            },
+            8: {
+                title: "Persistencia del Sistema",
+                text: "La estructura de la Secretaría (aquí la Sub. Jurídica) permanece aunque cambie el personal.",
+                correct: "Continuidad",
+                explanation: "La **Continuidad** indica que la estructura de la organización debe ser estable y permanecer a través del tiempo."
+            },
+            9: {
+                title: "Cumplimiento del Fin",
+                text: "El secretario asegura que todo su despacho trabaje para el objetivo de planeación distrital.",
+                correct: "Del objetivo",
+                explanation: "El principio **Del Objetivo** establece que todas las actividades de la organización deben relacionarse con los fines de la institución."
+            },
+            10: {
+                title: "Estructura Formal",
+                text: "El organigrama oficial se encuentra publicado en un decreto distrital público.",
+                correct: "Difusión",
+                explanation: "Al publicarse en un decreto oficial, se garantiza la **Difusión** y legalidad de la estructura frente a la ciudadanía."
+            }
+        };
+
+        const optionList = ["Jerarquía / Unidad de mando", "Unidad de mando", "Especialización", "Tramo de control", "Coordinación", "Paridad autoridad-responsabilidad", "Difusión", "Continuidad", "Del objetivo"];
+
+        let activeQ = null;
+        const completed = new Set();
+
+        function openQuestion(id) {
+            activeQ = id;
+            const q = questions[id];
+            
+            // Llenar datos de forma inmediata
+            document.getElementById('modal-title').innerText = `Elemento ${id}: ${q.title}`;
+            document.getElementById('modal-text').innerText = q.text;
+            
+            // Limpiar estados previos
+            const grid = document.getElementById('options-grid');
+            const feedback = document.getElementById('feedback-area');
+            grid.innerHTML = '';
+            grid.classList.remove('hidden');
+            feedback.classList.add('hidden');
+            
+            // Crear botones de opciones
+            optionList.forEach(opt => {
+                const btn = document.createElement('button');
+                btn.className = "w-full text-left p-3.5 border border-slate-200 rounded-xl hover:bg-blue-50 hover:border-blue-300 transition-all text-sm font-semibold text-slate-700 active:scale-[0.98]";
+                btn.innerText = opt;
+                btn.onclick = () => selectOption(opt);
+                grid.appendChild(btn);
+            });
+
+            // Mostrar modal
+            const overlay = document.getElementById('modal-overlay');
+            overlay.style.display = 'flex';
+            document.body.style.overflow = 'hidden';
+        }
+
+        function selectOption(choice) {
+            const q = questions[activeQ];
+            const isCorrect = (choice === q.correct);
+            
+            const grid = document.getElementById('options-grid');
+            const feedback = document.getElementById('feedback-area');
+            const msg = document.getElementById('feedback-msg');
+            const expl = document.getElementById('feedback-explanation');
+            const box = document.getElementById('feedback-box');
+
+            grid.classList.add('hidden');
+            feedback.classList.remove('hidden');
+
+            if (isCorrect) {
+                box.className = "p-4 rounded-xl border border-green-200 bg-green-50";
+                msg.className = "font-bold text-sm text-green-800";
+                msg.innerText = "¡Correcto!";
+                if (!completed.has(activeQ)) {
+                    completed.add(activeQ);
+                    updateStats();
+                }
+            } else {
+                box.className = "p-4 rounded-xl border border-red-200 bg-red-50";
+                msg.className = "font-bold text-sm text-red-800";
+                msg.innerText = `Incorrecto. La respuesta era: ${q.correct}`;
+            }
+            expl.innerHTML = q.explanation;
+        }
+
+        function updateStats() {
+            const size = completed.size;
+            document.getElementById('score-text').innerText = `${size}/10`;
+            document.getElementById('progress-bar').style.width = `${size * 10}%`;
+        }
+
+        function closeModal() {
+            document.getElementById('modal-overlay').style.display = 'none';
+            document.body.style.overflow = '';
+        }
+    </script>
+</body>
+</html>
